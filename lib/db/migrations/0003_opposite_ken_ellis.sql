@@ -1,0 +1,1 @@
+ALTER TABLE `idp_ai_user_role` MODIFY COLUMN `roleCode` varchar(128) NOT NULL;

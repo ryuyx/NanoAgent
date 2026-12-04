@@ -1,0 +1,708 @@
+@import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@source "../node_modules/streamdown/dist/index.js";
+
+@custom-variant dark (&:is(.dark, .dark *));
+
+@plugin "tailwindcss-animate";
+@plugin "@tailwindcss/typography";
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.625rem;
+
+  /* ---- Cross-browser color fallback (OKLCH -> sRGB) ----
+     某些 Chrome 环境（旧版本/禁用 Color Level 4/企业策略）对 oklch() 支持不完整，
+     会导致整条 `--background: oklch(...)` 这类变量变为无效值，继而 Tailwind 使用这些变量的地方全部回退到默认样式，
+     看起来就会“乱”。
+
+     这里采用“先给 rgb() 回退，再用 oklch() 覆盖”的方式：
+     - 不支持 oklch() 的浏览器会使用前一条 rgb()
+     - 支持 oklch() 的浏览器会使用后一条 oklch()
+  */
+  --background: rgb(252 252 252);
+  --foreground: rgb(31 31 31);
+  --card: rgb(255 255 255);
+  --card-foreground: rgb(31 31 31);
+  --popover: rgb(255 255 255);
+  --popover-foreground: rgb(31 31 31);
+  --primary: rgb(31 31 31);
+  --primary-foreground: rgb(252 252 252);
+  --secondary: rgb(246 246 246);
+  --secondary-foreground: rgb(97 97 97);
+  --muted: rgb(240 240 240);
+  --muted-foreground: rgb(148 148 148);
+  --accent: rgb(246 246 246);
+  --accent-foreground: rgb(31 31 31);
+  --destructive: rgb(220 38 38);
+  --border: rgb(230 230 230);
+  --input: rgb(230 230 230);
+  --ring: rgb(128 128 128);
+  --sidebar: rgb(247 247 247);
+  --sidebar-foreground: rgb(97 97 97);
+  --sidebar-primary: rgb(31 31 31);
+  --sidebar-primary-foreground: rgb(252 252 252);
+  --sidebar-accent: rgba(0, 0, 0, 0.06);
+  --sidebar-accent-foreground: rgb(31 31 31);
+  --sidebar-border: rgb(224 224 224);
+  --sidebar-ring: rgb(128 128 128);
+}
+
+/* ---- Cross-browser color fallback (OKLCH -> sRGB) ----
+   默认使用 rgb()，当浏览器支持 oklch() 时再覆盖为 oklch()。
+*/
+@supports (color: oklch(1 0 0)) {
+  :root {
+    --background: oklch(0.985 0 0);
+    --foreground: oklch(0.12 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.12 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.12 0 0);
+    --primary: oklch(0.12 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.965 0 0);
+    --secondary-foreground: oklch(0.38 0 0);
+    --muted: oklch(0.94 0 0);
+    --muted-foreground: oklch(0.58 0 0);
+    --accent: oklch(0.965 0 0);
+    --accent-foreground: oklch(0.12 0 0);
+    --destructive: oklch(0.55 0.15 25);
+    --border: oklch(0.9 0 0);
+    --input: oklch(0.9 0 0);
+    --ring: oklch(0.5 0 0);
+    --sidebar: oklch(0.97 0 0);
+    --sidebar-foreground: oklch(0.38 0 0);
+    --sidebar-primary: oklch(0.12 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.12 0 0 / 0.06);
+    --sidebar-accent-foreground: oklch(0.12 0 0);
+    --sidebar-border: oklch(0.88 0 0);
+    --sidebar-ring: oklch(0.5 0 0);
+  }
+
+  .dark {
+    --background: oklch(0.195 0 0);
+    --foreground: oklch(0.94 0 0);
+    --card: oklch(0.225 0 0);
+    --card-foreground: oklch(0.94 0 0);
+    --popover: oklch(0.225 0 0);
+    --popover-foreground: oklch(0.94 0 0);
+    --primary: oklch(0.94 0 0);
+    --primary-foreground: oklch(0.195 0 0);
+    --secondary: oklch(0.26 0 0);
+    --secondary-foreground: oklch(0.75 0 0);
+    --muted: oklch(0.165 0 0);
+    --muted-foreground: oklch(0.6 0 0);
+    --accent: oklch(0.26 0 0);
+    --accent-foreground: oklch(0.94 0 0);
+    --destructive: oklch(0.7 0.15 25);
+    --border: oklch(0.27 0 0);
+    --input: oklch(0.27 0 0);
+    --ring: oklch(0.45 0 0);
+    --sidebar: oklch(0.175 0 0);
+    --sidebar-foreground: oklch(0.78 0 0);
+    --sidebar-primary: oklch(0.94 0 0);
+    --sidebar-primary-foreground: oklch(0.195 0 0);
+    --sidebar-accent: oklch(0.94 0 0 / 0.06);
+    --sidebar-accent-foreground: oklch(0.94 0 0);
+    --sidebar-border: oklch(0.25 0 0);
+    --sidebar-ring: oklch(0.45 0 0);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border ring-0;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "ss02", "cv01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+}
+
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border);
+  }
+}
+
+@layer base {
+  body {
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  html {
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+  }
+
+  p {
+    line-height: 1.6;
+  }
+}
+
+button:focus-visible,
+select:focus-visible,
+[role="button"]:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: none;
+}
+
+@utility text-balance {
+  text-wrap: balance;
+}
+
+@utility -webkit-overflow-scrolling-touch {
+  -webkit-overflow-scrolling: touch;
+}
+
+@utility touch-pan-y {
+  touch-action: pan-y;
+}
+
+@utility overscroll-behavior-contain {
+  overscroll-behavior: contain;
+}
+
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@layer utilities {
+  :root {
+    --foreground-rgb: 0, 0, 0;
+    --background-start-rgb: 214, 219, 220;
+    --background-end-rgb: 255, 255, 255;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --foreground-rgb: 255, 255, 255;
+      --background-start-rgb: 0, 0, 0;
+      --background-end-rgb: 0, 0, 0;
+    }
+  }
+}
+
+.skeleton {
+  * {
+    pointer-events: none !important;
+  }
+
+  *[class^="text-"] {
+    color: transparent;
+    @apply rounded-md bg-foreground/20 select-none animate-pulse;
+  }
+
+  .skeleton-bg {
+    @apply bg-foreground/10;
+  }
+
+  .skeleton-div {
+    @apply bg-foreground/20 animate-pulse;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes dot-pulse {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes message-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes thinking-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 oklch(0.55 0.12 250 / 0%);
+  }
+  50% {
+    box-shadow: 0 0 0 3px oklch(0.55 0.12 250 / 8%);
+  }
+}
+
+@keyframes subtle-lift {
+  from {
+    transform: translateY(0);
+    box-shadow: var(--shadow-card);
+  }
+  to {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-float);
+  }
+}
+
+@utility fade-up {
+  animation: fade-up 0.25s var(--ease-spring) both;
+}
+
+@utility fade-in {
+  animation: fade-in 0.2s ease both;
+}
+
+@utility shimmer {
+  animation: shimmer 2s linear infinite;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    oklch(1 0 0 / 0.04),
+    transparent
+  );
+  background-size: 200% 100%;
+}
+
+@utility dot-pulse {
+  animation: dot-pulse 1.4s ease-in-out infinite;
+}
+
+@utility message-fade-in {
+  animation: message-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@utility thinking-dot {
+  animation: thinking-dot 1.4s ease-in-out infinite;
+}
+
+@utility composer-glow {
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+.ProseMirror {
+  outline: none;
+  color: var(--foreground);
+  background-color: transparent;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.ProseMirror p {
+  margin-bottom: 1em;
+}
+
+.ProseMirror h1,
+.ProseMirror h2,
+.ProseMirror h3,
+.ProseMirror h4,
+.ProseMirror h5,
+.ProseMirror h6 {
+  color: var(--foreground);
+  margin-top: 1.5em;
+  margin-bottom: 0.5em;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.ProseMirror h1 {
+  font-size: 2em;
+}
+
+.ProseMirror h2 {
+  font-size: 1.5em;
+}
+
+.ProseMirror h3 {
+  font-size: 1.25em;
+}
+
+.ProseMirror ul,
+.ProseMirror ol {
+  margin-bottom: 1em;
+  padding-left: 1.5em;
+}
+
+.ProseMirror li {
+  margin-bottom: 0.25em;
+}
+
+.ProseMirror strong {
+  font-weight: 600;
+}
+
+.ProseMirror em {
+  font-style: italic;
+}
+
+.ProseMirror code {
+  background-color: var(--muted);
+  padding: 0.2em 0.4em;
+  border-radius: 4px;
+  font-family: ui-monospace, monospace;
+  font-size: 0.875em;
+}
+
+.ProseMirror pre {
+  background-color: var(--muted);
+  padding: 1em;
+  border-radius: 8px;
+  overflow-x: auto;
+  margin-bottom: 1em;
+}
+
+.ProseMirror pre code {
+  background-color: transparent;
+  padding: 0;
+}
+
+.ProseMirror blockquote {
+  border-left: 4px solid var(--border);
+  padding-left: 1em;
+  margin-left: 0;
+  margin-bottom: 1em;
+  color: var(--muted-foreground);
+}
+
+.ProseMirror a {
+  color: var(--primary);
+  text-decoration: underline;
+}
+
+.ProseMirror a:hover {
+  opacity: 0.8;
+}
+
+.ProseMirror table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1em;
+}
+
+.ProseMirror th,
+.ProseMirror td {
+  border: 1px solid var(--border);
+  padding: 0.5em;
+  text-align: left;
+}
+
+.ProseMirror th {
+  background-color: var(--muted);
+  font-weight: 600;
+}
+
+.cm-editor {
+  @apply bg-transparent! outline-hidden! text-[13px]! leading-[1.6]!;
+  font-family:
+    "SF Mono", "Cascadia Code", "Fira Code", "JetBrains Mono", ui-monospace,
+    monospace !important;
+}
+
+.cm-gutters {
+  @apply bg-transparent! border-r-0! outline-hidden!;
+}
+
+.cm-gutter.cm-lineNumbers {
+  @apply min-w-[3rem] text-muted-foreground/40 text-[11px]!;
+}
+
+.cm-scroller {
+  @apply overflow-auto!;
+}
+
+/* ---- Non-OKLCH browsers fallback colors ----
+   Chrome 当前不支持 oklch() 时，需要为直接写死的 oklch 颜色提供回退，
+   否则局部样式（滚动条、编辑器选区、光晕等）会丢失导致观感“乱”。
+*/
+:root {
+  --accent-blue-1: rgba(78, 114, 255, 0.15);
+  --accent-blue-2: rgba(78, 114, 255, 0.2);
+  --accent-blue-3: rgba(78, 114, 255, 0.3);
+  --accent-blue-solid: rgb(78 114 255);
+
+  --scrollbar-thumb: rgba(0, 0, 0, 0.12);
+  --scrollbar-thumb-hover: rgba(0, 0, 0, 0.25);
+  --scrollbar-thumb-dark: rgba(255, 255, 255, 0.1);
+  --scrollbar-thumb-dark-hover: rgba(255, 255, 255, 0.2);
+}
+
+@supports (color: oklch(1 0 0)) {
+  :root {
+    --accent-blue-1: oklch(0.55 0.12 250 / 0.15);
+    --accent-blue-2: oklch(0.55 0.12 250 / 0.2);
+    --accent-blue-3: oklch(0.55 0.12 250 / 0.3);
+    --accent-blue-solid: oklch(0.55 0.12 250);
+
+    --scrollbar-thumb: oklch(0 0 0 / 0.12);
+    --scrollbar-thumb-hover: oklch(0 0 0 / 0.25);
+    --scrollbar-thumb-dark: oklch(1 0 0 / 0.1);
+    --scrollbar-thumb-dark-hover: oklch(1 0 0 / 0.2);
+  }
+}
+
+/* CodeMirror selection + cursor */
+.ͼo.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground,
+.ͼo.cm-selectionBackground,
+.ͼo.cm-content::selection {
+  background: var(--accent-blue-1) !important;
+}
+
+.dark
+  .ͼo.cm-focused
+  > .cm-scroller
+  > .cm-selectionLayer
+  .cm-selectionBackground,
+.dark .ͼo.cm-selectionBackground,
+.dark .ͼo.cm-content::selection {
+  background: var(--accent-blue-2) !important;
+}
+
+.cm-cursor {
+  border-left-color: var(--accent-blue-solid) !important;
+}
+
+.cm-matchingBracket {
+  background: rgba(78, 114, 255, 0.12) !important;
+  outline: 1px solid var(--accent-blue-3);
+}
+
+@supports (color: oklch(1 0 0)) {
+  .cm-matchingBracket {
+    background: oklch(0.55 0.12 250 / 0.12) !important;
+  }
+}
+
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+
+  .dark * {
+    scrollbar-color: var(--scrollbar-thumb-dark) transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+
+  .dark *::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb-dark);
+  }
+
+  .dark *::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-dark-hover);
+  }
+}
+
+@layer base {
+  /* ...existing code... */
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: oklch(0 0 0 / 0.12) transparent;
+  }
+
+  .dark * {
+    scrollbar-color: oklch(1 0 0 / 0.1) transparent;
+  }
+
+  *::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background: oklch(0 0 0 / 0.12);
+    border-radius: 9999px;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background: oklch(0 0 0 / 0.25);
+  }
+
+  .dark *::-webkit-scrollbar-thumb {
+    background: oklch(1 0 0 / 0.1);
+  }
+
+  .dark *::-webkit-scrollbar-thumb:hover {
+    background: oklch(1 0 0 / 0.2);
+  }
+
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+}
+
+[data-testid="artifact"] {
+  isolation: isolate;
+}
+
+/* Chrome 对 `outline: hidden` 支持不一致
+   Tailwind v4 的 `outline-hidden` 会生成 `outline: 2px solid transparent; outline-offset: 2px;` 等兼容写法，
+   这里额外兜底，确保所有浏览器一致。 */
+@layer base {
+  :where(*, *::before, *::after) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :where(.outline-hidden, .outline-hidden\!) {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+}
+
+@layer base {
+  /* ---- Layout fallback ----
+     当 Tailwind v4 指令（@utility/@apply）在某些环境未按预期生效时，
+     这里提供最小的页面布局兜底，避免聊天区域高度塌陷导致内容全部挤到顶部。
+  */
+  html,
+  body {
+    height: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  #__next {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+}
+
+/* ---- Tailwind dynamic viewport unit fallback ----
+   该项目大量使用 `h-dvh`（动态视口高度）。
+   如果某个浏览器/构建链没有生成对应的工具类样式，容器高度会变为 auto，
+   造成聊天区挤到顶部。
+*/
+.h-dvh {
+  height: 100vh;
+}
+
+@supports (height: 100dvh) {
+  .h-dvh {
+    height: 100dvh;
+  }
+}

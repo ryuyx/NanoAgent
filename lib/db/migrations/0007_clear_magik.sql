@@ -1,0 +1,1 @@
+CREATE INDEX `message_chat_createdAt_idx` ON `idp_ai_message_v2` (`chatId`,`createdAt`);
